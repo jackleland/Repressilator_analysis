@@ -7,7 +7,7 @@ and extract fluorescence intensity values for each cell and protein.
 
 import numpy as np
 from typing import List, Dict, Tuple
-from skimage import filters, measure, morphology, segmentation
+from skimage import filters, measure, morphology, segmentation, feature
 from scipy import ndimage
 
 
@@ -36,8 +36,16 @@ def segment_cells(phase_image: np.ndarray, min_cell_area: int = 50) -> np.ndarra
     binary = morphology.remove_small_objects(binary, max_size=min_cell_area)
     binary = morphology.remove_small_holes(binary, max_size=min_cell_area)
 
-    # Label connected components
-    labeled = measure.label(binary)
+    # Separate touching cells with a marker-controlled watershed. The distance
+    # transform peaks at each cell centre and dips in the valley between touching
+    # cells; peak_local_max seeds one marker per cell and the watershed floods
+    # outward from those markers to draw a boundary the threshold alone cannot.
+    distance = ndimage.distance_transform_edt(binary)
+    peak_coords = feature.peak_local_max(distance, min_distance=4, labels=binary)
+    peak_mask = np.zeros(distance.shape, dtype=bool)
+    peak_mask[tuple(peak_coords.T)] = True
+    markers = measure.label(peak_mask)
+    labeled = segmentation.watershed(-distance, markers, mask=binary)
 
     # Clear border objects (cells touching image edge)
     labeled = segmentation.clear_border(labeled)
