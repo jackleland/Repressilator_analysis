@@ -48,7 +48,7 @@ def segment_cells(phase_image: np.ndarray, min_cell_area: int = 50) -> np.ndarra
 def extract_cell_fluorescence(
     intensity_image: np.ndarray,
     labeled_cells: np.ndarray,
-    channels: List[str] = ['red', 'green'],
+    channels: List[str] = ["red", "green"],
 ) -> Dict[int, Dict[str, float]]:
     """
     Extract fluorescence values for each cell and channel.
@@ -61,7 +61,7 @@ def extract_cell_fluorescence(
     Returns:
         Dictionary mapping cell_id -> {channel: mean_intensity}
     """
-    channel_map = {'red': 0, 'green': 1, 'blue': 2}
+    channel_map = {"red": 0, "green": 1, "blue": 2}
 
     # Get unique cell labels (excluding background = 0)
     cell_ids = np.unique(labeled_cells)
@@ -95,8 +95,8 @@ def extract_cell_fluorescence(
 def extract_nuclear_cytoplasmic(
     intensity_image: np.ndarray,
     labeled_cells: np.ndarray,
-    nuclear_channel: str = 'green',
-    cytoplasmic_channel: str = 'red',
+    nuclear_channel: str = "green",
+    cytoplasmic_channel: str = "red",
 ) -> List[Dict[str, float]]:
     """
     Extract nuclear and cytoplasmic fluorescence for each cell.
@@ -114,7 +114,7 @@ def extract_nuclear_cytoplasmic(
         List of dictionaries with keys 'nuclear' and 'cytoplasmic' containing
         mean fluorescence intensities for each cell
     """
-    channel_map = {'red': 0, 'green': 1, 'blue': 2}
+    channel_map = {"red": 0, "green": 1, "blue": 2}
 
     cell_ids = np.unique(labeled_cells)
     cell_ids = cell_ids[cell_ids > 0]
@@ -134,10 +134,12 @@ def extract_nuclear_cytoplasmic(
         cyto_image = intensity_image[:, :, cyto_idx]
         cyto_intensity = float(np.mean(cyto_image[cell_mask]))
 
-        results.append({
-            'nuclear': nuclear_intensity,
-            'cytoplasmic': cyto_intensity,
-        })
+        results.append(
+            {
+                "nuclear": nuclear_intensity,
+                "cytoplasmic": cyto_intensity,
+            }
+        )
 
     return results
 
@@ -223,15 +225,22 @@ def track_cells_across_time(
 
                 # Find which track this previous cell belongs to
                 for track_id, track_list in tracks.items():
-                    if any(entry[0] == t - 1 and entry[1] == best_prev_id for entry in track_list):
+                    if any(
+                        entry[0] == t - 1 and entry[1] == best_prev_id
+                        for entry in track_list
+                    ):
                         centroid = centroids[curr_id]
-                        tracks[track_id].append((t, int(curr_id), (float(centroid[0]), float(centroid[1]))))
+                        tracks[track_id].append(
+                            (t, int(curr_id), (float(centroid[0]), float(centroid[1])))
+                        )
                         assigned.add(curr_id)
                         break
             else:
                 # New cell appeared
                 centroid = centroids[curr_id]
-                tracks[next_track_id] = [(t, int(curr_id), (float(centroid[0]), float(centroid[1])))]
+                tracks[next_track_id] = [
+                    (t, int(curr_id), (float(centroid[0]), float(centroid[1])))
+                ]
                 next_track_id += 1
                 assigned.add(curr_id)
 
@@ -239,7 +248,9 @@ def track_cells_across_time(
         for curr_id in curr_cell_ids:
             if curr_id not in assigned:
                 centroid = centroids[curr_id]
-                tracks[next_track_id] = [(t, int(curr_id), (float(centroid[0]), float(centroid[1])))]
+                tracks[next_track_id] = [
+                    (t, int(curr_id), (float(centroid[0]), float(centroid[1])))
+                ]
                 next_track_id += 1
 
     return tracks, labeled_images

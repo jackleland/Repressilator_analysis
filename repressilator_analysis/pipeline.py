@@ -21,17 +21,13 @@ from . import calibration
 from . import ode_inference
 
 
-
-
-
-
 def full_analysis(
     intensity_dir: str,
     phase_dir: str,
     calibration_dict: Dict,
     cell_ids: Optional[List[int]] = None,
     min_cell_area: int = 5,
-    method: str = 'differential_evolution',
+    method: str = "differential_evolution",
 ) -> tuple:
     """
     Run the complete Repressilator analysis pipeline from images to parameters.
@@ -74,10 +70,9 @@ def full_analysis(
     tracks_list = [[] for _ in range(len(phase_images))]
     for track_id, track_data in tracks_dict.items():
         for tp_idx, cell_label, centroid in track_data:
-            tracks_list[tp_idx].append({
-                "cell_id": int(track_id),
-                "centre": list(centroid)
-            })
+            tracks_list[tp_idx].append(
+                {"cell_id": int(track_id), "centre": list(centroid)}
+            )
 
     # Extract protein numbers
     protein_numbers = extract_protein_numbers_from_tracks(
@@ -109,9 +104,7 @@ def full_analysis(
 
         # Run inference
         best_params = ode_inference.infer_parameters(
-            timepoints,
-            cell_observations,
-            method=method
+            timepoints, cell_observations, method=method
         )
 
         parameters[cell_id] = best_params
@@ -167,7 +160,9 @@ def extract_protein_numbers_from_tracks(
         weights = calibration_dict["weights"]
         calibration_headers = calibration_dict["headers"]
     elif calibration_files is None or weights is None:
-        raise ValueError("Must provide either calibration_dict or both calibration_files and weights")
+        raise ValueError(
+            "Must provide either calibration_dict or both calibration_files and weights"
+        )
 
     # Unpack tracks tuple
     tracks_dict, labeled_images = tracks
@@ -182,7 +177,9 @@ def extract_protein_numbers_from_tracks(
     # Load calibrations
     calibrations = []
     for cal_file, weight in zip(calibration_files, weights):
-        cal = calibration.ProteinCalibration(cal_file, weight, header=calibration_headers)
+        cal = calibration.ProteinCalibration(
+            cal_file, weight, header=calibration_headers
+        )
         calibrations.append(cal)
 
     # Build a mapping from (timepoint, cell_label) to track_id
@@ -192,7 +189,9 @@ def extract_protein_numbers_from_tracks(
             timepoint_cell_to_track[(tp_idx, cell_label)] = track_id
 
     # Process each timepoint
-    for t_idx, (intensity_img, labeled_img) in enumerate(zip(intensity_images, labeled_images)):
+    for t_idx, (intensity_img, labeled_img) in enumerate(
+        zip(intensity_images, labeled_images)
+    ):
         # Get unique cell IDs in this frame
         cell_ids = np.unique(labeled_img)
         cell_ids = cell_ids[cell_ids > 0]
@@ -221,13 +220,12 @@ def extract_protein_numbers_from_tracks(
                 cytoplasmic_pixels = pixels
 
             # Calculate mean intensity for each protein
-            intensities = [
-                np.mean(nuclear_pixels),
-                np.mean(cytoplasmic_pixels)
-            ]
+            intensities = [np.mean(nuclear_pixels), np.mean(cytoplasmic_pixels)]
 
             # Convert to molecule counts using calibrations
-            for protein_idx, (intensity, cal) in enumerate(zip(intensities, calibrations)):
+            for protein_idx, (intensity, cal) in enumerate(
+                zip(intensities, calibrations)
+            ):
                 molecules = cal.pixel_intensities_to_molecules(intensity)
                 protein_numbers[t_idx, track_id, protein_idx] = molecules
 

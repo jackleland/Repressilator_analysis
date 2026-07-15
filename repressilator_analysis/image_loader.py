@@ -28,13 +28,15 @@ def parse_timepoint(filename: str) -> float:
         >>> parse_timepoint('sample_t+1200m_phase.png')
         1200.0
     """
-    match = re.search(r't\+(\d+)m', filename)
+    match = re.search(r"t\+(\d+)m", filename)
     if match:
         return float(match.group(1))
     raise ValueError(f"Could not parse timepoint from filename: {filename}")
 
 
-def load_image_paths(directory: str, sort_by_time: bool = True) -> List[Tuple[float, Path]]:
+def load_image_paths(
+    directory: str, sort_by_time: bool = True
+) -> List[Tuple[float, Path]]:
     """
     Load all image paths from a directory and optionally sort by timepoint.
 
@@ -115,7 +117,7 @@ def load_timeseries(
     return timepoints, intensity_images, phase_images
 
 
-def get_channel_data(rgb_image: np.ndarray, channel: str = 'red') -> np.ndarray:
+def get_channel_data(rgb_image: np.ndarray, channel: str = "red") -> np.ndarray:
     """
     Extract a specific color channel from an RGB image.
 
@@ -126,11 +128,15 @@ def get_channel_data(rgb_image: np.ndarray, channel: str = 'red') -> np.ndarray:
     Returns:
         Single channel array with shape (height, width)
     """
-    channel_map = {'red': 0, 'green': 1, 'blue': 2}
+    channel_map = {"red": 0, "green": 1, "blue": 2}
     if channel.lower() not in channel_map:
-        raise ValueError(f"Invalid channel: {channel}. Must be 'red', 'green', or 'blue'")
+        raise ValueError(
+            f"Invalid channel: {channel}. Must be 'red', 'green', or 'blue'"
+        )
 
     if rgb_image.ndim != 3 or rgb_image.shape[2] != 3:
-        raise ValueError(f"Expected RGB image with shape (H, W, 3), got {rgb_image.shape}")
+        raise ValueError(
+            f"Expected RGB image with shape (H, W, 3), got {rgb_image.shape}"
+        )
 
     return rgb_image[:, :, channel_map[channel.lower()]]

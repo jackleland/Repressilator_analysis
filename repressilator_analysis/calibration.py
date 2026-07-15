@@ -43,10 +43,7 @@ class ProteinCalibration:
 
         # Create interpolation function (fluorescence -> mass)
         self.interp_func = interp1d(
-            self.fluorescence_au,
-            self.mass_ng,
-            kind='linear',
-            fill_value='extrapolate'
+            self.fluorescence_au, self.mass_ng, kind="linear", fill_value="extrapolate"
         )
 
     def _load_calibration_file(self) -> tuple[np.ndarray, np.ndarray]:
@@ -72,8 +69,7 @@ class ProteinCalibration:
         return mass_ng, mean_fluorescence_au
 
     def pixel_intensities_to_molecules(
-        self,
-        pixel_intensities: Union[float, np.ndarray]
+        self, pixel_intensities: Union[float, np.ndarray]
     ) -> Union[float, np.ndarray]:
         """
         Convert pixel intensities to number of molecules.
@@ -86,7 +82,6 @@ class ProteinCalibration:
         """
         # Convert to numpy array for vectorized operations
         fluorescence_au = np.asarray(pixel_intensities)
-
 
         # Convert fluorescence to mass in nanograms
         mass_ng = self.interp_func(fluorescence_au) / CONVERSION_FACTOR

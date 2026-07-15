@@ -32,7 +32,9 @@ class RepressilatorModel(pints.ForwardModel):
     - mrna_half_life: mRNA half-life (minutes)
     - p_half_life: Protein half-life (minutes)
     """
-    _param_names=["alpha", "alpha0", "beta", "hill", "mrna_half_life", "p_half_life"]
+
+    _param_names = ["alpha", "alpha0", "beta", "hill", "mrna_half_life", "p_half_life"]
+
     def __init__(self, times: np.ndarray):
         """
         Initialize the Repressilator model.
@@ -77,7 +79,7 @@ class RepressilatorModel(pints.ForwardModel):
 
             # Hill function for repression
             def hill_repression(repressor_conc):
-                return alpha / (1 + (repressor_conc ** hill)) + alpha0
+                return alpha / (1 + (repressor_conc**hill)) + alpha0
 
             # mRNA dynamics
             dm1_dt = hill_repression(p3) - gamma_m * m1
@@ -104,7 +106,7 @@ class RepressilatorModel(pints.ForwardModel):
 def infer_parameters(
     times: np.ndarray,
     observations: np.ndarray,
-    method: str = 'differential_evolution',
+    method: str = "differential_evolution",
 ) -> np.ndarray:
     """
     Infer Repressilator parameters using optimization.
@@ -122,12 +124,12 @@ def infer_parameters(
 
     # Define parameter bounds
     bounds = [
-        (0, 1000),    # alpha
-        (0, 10),      # alpha0
-        (0, 100),     # beta
-        (1, 5),       # hill
+        (0, 1000),  # alpha
+        (0, 10),  # alpha0
+        (0, 100),  # beta
+        (1, 5),  # hill
         (0.693, 69.3),  # mrna_half_life
-        (6.93, 693),    # p_half_life
+        (6.93, 693),  # p_half_life
     ]
 
     # Define cost function (sum of squared residuals)
@@ -135,13 +137,13 @@ def infer_parameters(
         try:
             predictions = model.simulate(parameters, times)
             residuals = observations - predictions
-            return np.sum(residuals ** 2)
+            return np.sum(residuals**2)
         except Exception:
             return np.inf
 
     print(f"Running optimization using {method}...")
 
-    if method == 'differential_evolution':
+    if method == "differential_evolution":
         # Use differential evolution (global optimization)
         result = differential_evolution(
             cost_function,
@@ -150,7 +152,7 @@ def infer_parameters(
             popsize=15,
             tol=1e-7,
             seed=42,
-            disp=True
+            disp=True,
         )
         best_params = result.x
 
@@ -161,13 +163,20 @@ def infer_parameters(
         result = minimize(
             cost_function,
             x0,
-            method='L-BFGS-B',
+            method="L-BFGS-B",
             bounds=bounds,
-            options={'disp': True, 'maxiter': 1000}
+            options={"disp": True, "maxiter": 1000},
         )
         best_params = result.x
 
-    parameter_names = ['alpha', 'alpha0', 'beta', 'hill', 'mrna_half_life', 'p_half_life']
+    parameter_names = [
+        "alpha",
+        "alpha0",
+        "beta",
+        "hill",
+        "mrna_half_life",
+        "p_half_life",
+    ]
 
     print("\nBest-fit parameters:")
     for name, value in zip(parameter_names, best_params):
@@ -181,7 +190,7 @@ def infer_parameters(
 def run_inference_for_cell(
     times: np.ndarray,
     cell_data: Dict[str, List[float]],
-    method: str = 'differential_evolution',
+    method: str = "differential_evolution",
 ) -> Dict[str, Any]:
     """
     Run ODE parameter inference for a single cell's time-series data.
@@ -206,11 +215,13 @@ def run_inference_for_cell(
         ValueError: If cell_data is missing 'nuclear' or 'cytoplasmic' measurements
     """
     # Prepare observations
-    nuclear = np.array(cell_data.get('nuclear', []))
-    cytoplasmic = np.array(cell_data.get('cytoplasmic', []))
+    nuclear = np.array(cell_data.get("nuclear", []))
+    cytoplasmic = np.array(cell_data.get("cytoplasmic", []))
 
     if len(nuclear) == 0 or len(cytoplasmic) == 0:
-        raise ValueError("Cell data must contain 'nuclear' and 'cytoplasmic' measurements")
+        raise ValueError(
+            "Cell data must contain 'nuclear' and 'cytoplasmic' measurements"
+        )
 
     observations = np.column_stack([nuclear, cytoplasmic])
 
@@ -218,10 +229,17 @@ def run_inference_for_cell(
     best_params = infer_parameters(times, observations, method)
 
     results = {
-        'times': times,
-        'observations': observations,
-        'best_fit_parameters': best_params,
-        'parameter_names': ['alpha', 'alpha0', 'beta', 'hill', 'mrna_half_life', 'p_half_life'],
+        "times": times,
+        "observations": observations,
+        "best_fit_parameters": best_params,
+        "parameter_names": [
+            "alpha",
+            "alpha0",
+            "beta",
+            "hill",
+            "mrna_half_life",
+            "p_half_life",
+        ],
     }
 
     return results
