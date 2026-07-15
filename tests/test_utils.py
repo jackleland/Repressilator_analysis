@@ -1,4 +1,5 @@
 """Utility functions for testing."""
+
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
@@ -37,7 +38,9 @@ def map_true_indices_to_tracks(true_positions, true_indices, tracks):
     cost_matrix = np.zeros((len(true_positions), len(tracks)))
     for r in range(true_positions.shape[0]):
         for q in range(len(tracks)):
-            cost_matrix[r, q] = np.linalg.norm(true_positions[r, :] - tracks[q]["centre"])
+            cost_matrix[r, q] = np.linalg.norm(
+                true_positions[r, :] - tracks[q]["centre"]
+            )
 
     # Find optimal assignment
     row_ind, col_ind = linear_sum_assignment(cost_matrix)
@@ -47,6 +50,8 @@ def map_true_indices_to_tracks(true_positions, true_indices, tracks):
 
     # Create bidirectional mappings
     mapping = {tracks[y]["cell_id"]: true_indices[x] for x, y in zip(row_ind, col_ind)}
-    backmapping = {true_indices[x]: tracks[y]["cell_id"] for x, y in zip(row_ind, col_ind)}
+    backmapping = {
+        true_indices[x]: tracks[y]["cell_id"] for x, y in zip(row_ind, col_ind)
+    }
 
     return mapping, backmapping, actual_cost_values
