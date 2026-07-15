@@ -14,7 +14,6 @@ or import ``plot_segmented_frame`` / ``frame_tracks`` to use elsewhere.
 
 import os
 
-import numpy as np
 import matplotlib.pyplot as plt
 from skimage.color import label2rgb
 

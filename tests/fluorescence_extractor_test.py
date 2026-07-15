@@ -8,6 +8,7 @@ fluorescence intensity extraction from microscopy images.
 import unittest
 from unittest.mock import patch
 import pytest
+from scipy.optimize import linear_sum_assignment
 import numpy as np
 import os
 import repressilator_analysis as ra
@@ -94,8 +95,10 @@ def test_track_cells():
 
     # Validate one timepoint at a time against the ground-truth table
     for i in range(0, len(tracks)):
+        print(f"Step {i}\n\n")
+        
         # Ground truth has 80 rows per timepoint: cols 8+ are (y, x) positions,
-        # col 6 is the true cell index
+        # col 6 is the true cell index        
         positions = actual_data[i * 80 : (i + 1) * 80, 8:]
         indices = list(actual_data[i * 80 : (i + 1) * 80, 6])
         phase_display = test_images["phase_images"][0]
